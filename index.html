@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Particle Flow Field</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 100%; height: 100%; overflow: hidden; background: #050510; }
+      canvas { display: block; cursor: crosshair; }
+
+      #image-ui {
+        position: fixed;
+        top: 16px;
+        right: 16px;
+        z-index: 10;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #image-ui button, #image-ui label {
+        background: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.6);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        padding: 7px 16px;
+        font-size: 13px;
+        font-family: system-ui, -apple-system, sans-serif;
+        cursor: pointer;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.3s ease;
+        letter-spacing: 0.02em;
+      }
+      #image-ui button:hover, #image-ui label:hover {
+        background: rgba(255,255,255,0.16);
+        color: #fff;
+        border-color: rgba(255,255,255,0.25);
+      }
+      #image-ui input[type="file"] { display: none; }
+
+      #sliders {
+        position: fixed;
+        bottom: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        display: flex;
+        gap: 28px;
+        align-items: center;
+        background: rgba(5,5,16,0.65);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 14px;
+        padding: 14px 28px;
+      }
+      .slider-group {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      .slider-group label {
+        color: rgba(255,255,255,0.45);
+        font-size: 11px;
+        font-family: system-ui, -apple-system, sans-serif;
+        user-select: none;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .slider-group label span {
+        color: rgba(255,255,255,0.7);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Custom range slider */
+      .slider-group input[type="range"] {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 130px;
+        height: 4px;
+        background: rgba(255,255,255,0.1);
+        border-radius: 2px;
+        outline: none;
+        cursor: pointer;
+      }
+      .slider-group input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.7);
+        border: none;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+      .slider-group input[type="range"]::-webkit-slider-thumb:hover {
+        background: #fff;
+      }
+      .slider-group input[type="range"]::-moz-range-thumb {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: rgba(255,255,255,0.7);
+        border: none;
+        cursor: pointer;
+      }
+
+      #hints {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        z-index: 10;
+        color: rgba(255,255,255,0.25);
+        font-size: 11px;
+        font-family: system-ui, -apple-system, sans-serif;
+        line-height: 1.8;
+        pointer-events: none;
+        letter-spacing: 0.02em;
+        transition: opacity 0.5s;
+      }
+      #hints kbd {
+        display: inline-block;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 4px;
+        padding: 1px 6px;
+        font-family: inherit;
+        font-size: 10px;
+        margin-right: 2px;
+      }
+
+      #text-ui {
+        position: fixed;
+        top: 16px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 10;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      #text-input {
+        background: rgba(255,255,255,0.06);
+        color: rgba(255,255,255,0.85);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        padding: 8px 16px;
+        font-size: 15px;
+        font-family: system-ui, -apple-system, sans-serif;
+        width: 320px;
+        outline: none;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.3s ease;
+        letter-spacing: 0.02em;
+      }
+      #text-input::placeholder {
+        color: rgba(255,255,255,0.25);
+      }
+      #text-input:focus {
+        border-color: rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.1);
+      }
+      #text-apply {
+        background: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.6);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 8px;
+        padding: 8px 18px;
+        font-size: 13px;
+        font-family: system-ui, -apple-system, sans-serif;
+        cursor: pointer;
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        transition: all 0.3s ease;
+        letter-spacing: 0.02em;
+      }
+      #text-apply:hover {
+        background: rgba(255,255,255,0.16);
+        color: #fff;
+        border-color: rgba(255,255,255,0.25);
+      }
+
+      #drop-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: rgba(5,5,16,0.9);
+        border: 2px dashed rgba(255,255,255,0.2);
+        border-radius: 16px;
+        margin: 16px;
+        justify-content: center;
+        align-items: center;
+        font-size: 18px;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: rgba(255,255,255,0.5);
+        letter-spacing: 0.05em;
+        pointer-events: none;
+      }
+      #drop-overlay.active { display: flex; }
+    </style>
+  </head>
+  <body>
+    <canvas id="canvas"></canvas>
+
+    <div id="hints">
+      <kbd>Click</kbd> / <kbd>Space</kbd> Change palette<br>
+      <kbd>R</kbd> Clear trails<br>
+      <kbd>Drag</kbd> Attract particles<br>
+      <kbd>Hover</kbd> Repel particles
+    </div>
+
+    <div id="text-ui">
+      <input type="text" id="text-input" placeholder="Type text and press Enter..." maxlength="30" />
+      <button id="text-apply">Apply</button>
+    </div>
+
+    <div id="image-ui">
+      <label for="file-input">Upload Image</label>
+      <input type="file" id="file-input" accept="image/*" />
+      <button id="clear-image">Clear</button>
+    </div>
+
+    <div id="sliders">
+      <div class="slider-group">
+        <label>Particles <span id="particle-val">6000</span></label>
+        <input type="range" id="particle-slider" min="1000" max="80000" step="1000" value="6000" />
+      </div>
+      <div class="slider-group">
+        <label>Speed <span id="speed-val">1.5</span></label>
+        <input type="range" id="speed-slider" min="0.2" max="5" step="0.1" value="1.5" />
+      </div>
+      <div class="slider-group">
+        <label>Turbulence <span id="turbulence-val">1.0</span></label>
+        <input type="range" id="turbulence-slider" min="0.2" max="3.0" step="0.1" value="1.0" />
+      </div>
+    </div>
+
+    <div id="drop-overlay">Drop image here</div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
